@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RODEO — Data Center Hardware, Thermal Architecture &amp; Field Gear</title>
+<meta name="description" content="RODEO is a curated editorial index of high-density data center hardware, direct-to-chip liquid cooling, 800G optics, 48V ORV3 power, and floor-ops field gear."/>
+<meta property="og:title" content="RODEO — Objects for the Data Center Floor"/>
+<meta property="og:description" content="Curated hardware, thermal architecture, 800G optics, and precision field gear for the engineers who keep the racks below 32°C."/>
+<meta property="og:image" content="https://buckrosen.github.io/rodeo/assets/hero-liquid-manifold.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ground:#070708;
+    --surface:#0E0E11;
+    --surface-2:#141418;
+    --ink:#F2EFE9;
+    --muted:#8D8A82;
+    --dim:#56544F;
+    --copper:#D4743A;
+    --copper-glow:rgba(212,116,58,0.18);
+    --hairline:rgba(242,239,233,0.09);
+    --hairline-strong:rgba(242,239,233,0.20);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; background:var(--ground); }
+  body {
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:'DM Sans',system-ui,-apple-system,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  ::selection { background:var(--copper); color:#070708; }
+
+  /* Subtle Film Grain Texture Overlay */
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:90; opacity:0.028;
+    background-image:radial-gradient(rgba(255,255,255,0.6) 0.5px, transparent 0.5px);
+    background-size:3px 3px;
+  }
+
+  /* Masthead Header */
+  .masthead {
+    position:sticky; top:0; z-index:50;
+    background:rgba(7,7,8,0.88); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--hairline);
+  }
+  .mast-top {
+    max-width:1440px; margin:0 auto; padding:16px 32px;
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px;
+  }
+  @media (max-width:900px) { .mast-top { grid-template-columns:auto 1fr; padding:14px 18px; } .mast-meta { display:none; } }
+  .mast-meta {
+    font-family:'IBM Plex Mono',monospace; font-size:0.68rem; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:14px;
+  }
+  .pulse-led {
+    display:inline-block; width:6px; height:6px; border-radius:99px; background:var(--copper);
+    box-shadow:0 0 10px var(--copper);
+  }
+  .wordmark {
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:2.15rem;
+    letter-spacing:0.24em; text-indent:0.24em; line-height:1; color:var(--ink);
+    text-decoration:none; text-transform:uppercase; transition:color 0.2s;
+  }
+  .wordmark:hover { color:var(--copper); }
+  .mast-actions { display:flex; justify-content:flex-end; align-items:center; gap:18px; }
+  .m-btn {
+    background:none; border:none; padding:6px 0; color:var(--muted); cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; letter-spacing:0.11em;
+    text-transform:uppercase; transition:color 0.16s; position:relative;
+  }
+  .m-btn:hover { color:var(--ink); }
+  .m-btn.stash-btn {
+    padding:7px 14px; border:1px solid var(--hairline-strong); color:var(--ink);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .m-btn.stash-btn:hover { border-color:var(--copper); color:var(--copper); }
+  .stash-count {
+    font-weight:600; color:var(--copper);
+  }
+
+  /* Category Index Bar */
+  .cat-bar { border-top:1px solid var(--hairline); background:rgba(7,7,8,0.94); }
+  .cat-inner {
+    max-width:1440px; margin:0 auto; padding:0 32px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .cat-inner::-webkit-scrollbar { display:none; }
+  @media (max-width:900px) { .cat-inner { padding:0 18px; } }
+  .cat-list { display:flex; gap:28px; flex-shrink:0; }
+  .cat-tab {
+    background:none; border:none; border-bottom:2px solid transparent; padding:12px 0;
+    color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:0.7rem;
+    letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:all 0.18s;
+    white-space:nowrap;
+  }
+  .cat-tab:hover { color:var(--ink); }
+  .cat-tab.active { color:var(--ink); border-bottom-color:var(--copper); }
+  .search-wrap { display:flex; align-items:center; gap:8px; border-left:1px solid var(--hairline); padding-left:18px; }
+  @media (max-width:720px) { .search-wrap { display:none; } }
+  .search-in {
+    background:transparent; border:none; color:var(--ink); width:180px; padding:8px 0;
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; outline:none;
+  }
+  .search-in::placeholder { color:var(--dim); }
+  .kbd {
+    font-family:'IBM Plex Mono',monospace; font-size:0.62rem; color:var(--dim);
+    border:1px solid var(--hairline); padding:1px 5px;
+  }
+
+  /* HERO FEATURE MONOGRAPH (FULL-BLEED EDITORIAL SPREAD) */
+  .hero {
+    position:relative; border-bottom:1px solid var(--hairline); overflow:hidden;
+    background:#050506;
+  }
+  .hero-grid {
+    max-width:1440px; margin:0 auto;
+    display:grid; grid-template-columns:1.38fr 0.62fr; align-items:stretch;
+  }
+  @media (max-width:1040px) { .hero-grid { grid-template-columns:1fr; } }
+  .hero-media {
+    position:relative; aspect-ratio:16/10; min-height:460px; overflow:hidden;
+    cursor:pointer; border-right:1px solid var(--hairline); background:#050506;
+  }
+  @media (max-width:1040px) { .hero-media { min-height:300px; border-right:none; border-bottom:1px solid var(--hairline); } }
+  .hero-media img {
+    width:100%; height:100%; object-fit:cover; display:block;
+    transition:transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .hero-media:hover img { transform:scale(1.03); }
+  .hero-media::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(7,7,8,0.12) 0%, rgba(7,7,8,0) 45%, rgba(7,7,8,0.65) 100%);
+    pointer-events:none;
+  }
+  .hero-stamp {
+    position:absolute; top:24px; left:28px; z-index:4;
+    font-family:'IBM Plex Mono',monospace; font-size:0.68rem; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--ink); background:rgba(7,7,8,0.72);
+    backdrop-filter:blur(8px); padding:6px 11px; border:1px solid var(--hairline-strong);
+  }
+  .hero-stamp b { color:var(--copper); font-weight:600; }
+
+  .hero-copy {
+    padding:42px 38px 38px; display:flex; flex-direction:column; justify-content:space-between;
+    background:var(--ground);
+  }
+  @media (max-width:1040px) { .hero-copy { padding:28px 20px 32px; } }
+  .obj-index {
+    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--copper); margin-bottom:14px;
+  }
+  .hero-title {
+    font-family:'Instrument Serif',Georgia,serif; font-weight:400;
+    font-size:clamp(2.35rem,3.6vw,3.45rem); line-height:0.99; letter-spacing:-0.015em;
+    margin:0 0 18px; color:var(--ink);
+  }
+  .hero-deck { font-size:0.96rem; color:var(--muted); line-height:1.65; margin:0 0 28px; }
+  .spec-strip {
+    border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline);
+    display:grid; grid-template-columns:1fr 1fr; margin-bottom:26px;
+  }
+  .spec-cell { padding:12px 12px 12px 0; border-bottom:1px solid var(--hairline); }
+  .spec-cell:nth-child(even) { padding-left:14px; border-left:1px solid var(--hairline); }
+  .spec-cell:nth-last-child(-n+2) { border-bottom:none; }
+  .spec-k {
+    font-family:'IBM Plex Mono',monospace; font-size:0.62rem; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--dim); margin-bottom:3px;
+  }
+  .spec-v { font-family:'IBM Plex Mono',monospace; font-size:0.8rem; color:var(--ink); font-weight:500; }
+  .hero-actions { display:grid; grid-template-columns:1fr auto; gap:10px; }
+  .btn-solid {
+    padding:14px 20px; border:1px solid var(--ink); background:var(--ink); color:var(--ground);
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; font-weight:600;
+    letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:all 0.16s;
+    text-align:center;
+  }
+  .btn-solid:hover { background:var(--copper); border-color:var(--copper); color:#070708; }
+  .btn-wire {
+    padding:14px 18px; border:1px solid var(--hairline-strong); background:transparent; color:var(--ink);
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; font-weight:600;
+    letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:all 0.16s;
+  }
+  .btn-wire:hover, .btn-wire.stashed { border-color:var(--copper); color:var(--copper); }
+
+  /* MAIN EDITORIAL CONTAINER */
+  .container { max-width:1440px; margin:0 auto; padding:0 32px; }
+  @media (max-width:900px) { .container { padding:0 18px; } }
+
+  .section-bar {
+    display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    padding:42px 0 22px; border-bottom:1px solid var(--hairline); margin-bottom:32px;
+  }
+  .sec-label {
+    font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.15em;
+    text-transform:uppercase; color:var(--ink);
+  }
+  .sec-label span { color:var(--copper); margin-right:10px; }
+  .sec-sub { font-family:'IBM Plex Mono',monospace; font-size:0.68rem; color:var(--dim); letter-spacing:0.08em; text-transform:uppercase; }
+
+  /* 2-COLUMN FEATURE SPREAD */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-bottom:56px; }
+  @media (max-width:860px) { .grid-2 { grid-template-columns:1fr; gap:36px; } }
+
+  /* 3-COLUMN UNCRATE OBJECT CATALOG */
+  .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:32px 26px; margin-bottom:64px; }
+  @media (max-width:1060px) { .grid-3 { grid-template-columns:repeat(2, 1fr); } }
+  @media (max-width:640px) { .grid-3 { grid-template-columns:1fr; } }
+
+  /* OBJECT CARD */
+  .obj-card { display:flex; flex-direction:column; group:true; }
+  .obj-frame {
+    position:relative; aspect-ratio:4/3; overflow:hidden; background:var(--surface);
+    border:1px solid var(--hairline); cursor:pointer; margin-bottom:16px;
+  }
+  .obj-frame img {
+    width:100%; height:100%; object-fit:cover; display:block;
+    transition:transform 0.75s cubic-bezier(0.16,1,0.3,1);
+  }
+  .obj-frame:hover img { transform:scale(1.045); }
+  .frame-num {
+    position:absolute; top:12px; left:12px; font-family:'IBM Plex Mono',monospace; font-size:0.64rem;
+    letter-spacing:0.12em; color:rgba(242,239,233,0.78); background:rgba(7,7,8,0.68);
+    padding:4px 8px; border:1px solid var(--hairline); backdrop-filter:blur(6px);
+  }
+  .frame-stash {
+    position:absolute; bottom:12px; right:12px; opacity:0; transform:translateY(4px);
+    background:rgba(7,7,8,0.86); color:var(--ink); border:1px solid var(--hairline-strong);
+    padding:7px 12px; font-family:'IBM Plex Mono',monospace; font-size:0.66rem;
+    letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:all 0.2s;
+  }
+  .obj-frame:hover .frame-stash, .frame-stash.stashed { opacity:1; transform:translateY(0); }
+  .frame-stash:hover, .frame-stash.stashed { border-color:var(--copper); color:var(--copper); }
+
+  .obj-meta-row {
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    font-family:'IBM Plex Mono',monospace; font-size:0.66rem; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--copper); margin-bottom:7px;
+  }
+  .obj-price { color:var(--muted); }
+  .obj-title {
+    font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:1.72rem;
+    line-height:1.08; margin:0 0 9px; color:var(--ink); cursor:pointer; transition:color 0.16s;
+  }
+  .grid-2 .obj-title { font-size:2.1rem; }
+  .obj-title:hover { color:var(--copper); }
+  .obj-blurb { font-size:0.89rem; color:var(--muted); line-height:1.6; margin:0 0 14px; flex:1; }
+  .obj-specs-mini {
+    display:flex; gap:14px; flex-wrap:wrap; padding-top:11px; border-top:1px solid var(--hairline);
+    font-family:'IBM Plex Mono',monospace; font-size:0.67rem; color:var(--dim); letter-spacing:0.04em;
+  }
+  .obj-specs-mini span b { color:var(--muted); font-weight:500; }
+
+  /* EDITORIAL CREW DISPATCH INTERLUDE */
+  .dispatch-band {
+    border-top:1px solid var(--hairline-strong); border-bottom:1px solid var(--hairline-strong);
+    background:linear-gradient(180deg, #0B0B0D 0%, #070708 100%);
+    padding:54px 0; margin:12px 0 48px;
+  }
+  .dispatch-inner {
+    max-width:1440px; margin:0 auto; padding:0 32px;
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:36px; align-items:center;
+  }
+  @media (max-width:920px) { .dispatch-inner { grid-template-columns:1fr; padding:0 18px; } }
+  .disp-h {
+    font-family:'Instrument Serif',Georgia,serif; font-weight:400;
+    font-size:clamp(2rem,3.4vw,3rem); line-height:1.04; margin:0 0 10px;
+  }
+  .disp-p { color:var(--muted); font-size:0.95rem; margin:0; max-width:520px; }
+  .crew-form { display:grid; grid-template-columns:1fr 165px auto; gap:8px; }
+  @media (max-width:680px) { .crew-form { grid-template-columns:1fr; } }
+  .f-in, .f-sel {
+    padding:13px 14px; background:var(--ground); border:1px solid var(--hairline-strong);
+    color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:0.78rem; outline:none;
+  }
+  .f-in:focus, .f-sel:focus { border-color:var(--copper); }
+  .crew-note {
+    margin-top:10px; font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--dim);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+
+  /* SPEC LIGHTBOX MODAL */
+  .backdrop {
+    position:fixed; inset:0; z-index:100; background:rgba(3,3,4,0.86);
+    backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center;
+    padding:24px; opacity:0; pointer-events:none; transition:opacity 0.22s;
+  }
+  .backdrop.open { opacity:1; pointer-events:auto; }
+  .modal {
+    width:100%; max-width:1080px; max-height:92vh; overflow-y:auto;
+    background:var(--ground); border:1px solid var(--hairline-strong);
+    display:grid; grid-template-columns:1.15fr 0.85fr; position:relative;
+  }
+  @media (max-width:860px) { .modal { grid-template-columns:1fr; } }
+  .modal-close {
+    position:absolute; top:14px; right:14px; z-index:5; width:34px; height:34px;
+    background:rgba(7,7,8,0.85); border:1px solid var(--hairline-strong); color:var(--ink);
+    font-family:'IBM Plex Mono',monospace; font-size:0.9rem; cursor:pointer;
+  }
+  .modal-close:hover { border-color:var(--copper); color:var(--copper); }
+  .modal-img { background:#050506; border-right:1px solid var(--hairline); display:flex; align-items:center; }
+  .modal-img img { width:100%; height:100%; object-fit:cover; display:block; }
+  .modal-body { padding:34px 32px; display:flex; flex-direction:column; justify-content:space-between; }
+  .spec-table { width:100%; border-collapse:collapse; margin:18px 0 24px; }
+  .spec-table tr { border-top:1px solid var(--hairline); }
+  .spec-table tr:last-child { border-bottom:1px solid var(--hairline); }
+  .spec-table td { padding:9px 0; font-family:'IBM Plex Mono',monospace; font-size:0.74rem; }
+  .spec-table td:first-child { color:var(--dim); text-transform:uppercase; letter-spacing:0.08em; width:42%; }
+  .spec-table td:last-child { color:var(--ink); text-align:right; }
+
+  /* SLIDE-OVER STASH DRAWER */
+  .drawer-wrap {
+    position:fixed; inset:0; z-index:110; background:rgba(3,3,4,0.72); backdrop-filter:blur(6px);
+    display:flex; justify-content:flex-end; opacity:0; pointer-events:none; transition:opacity 0.22s;
+  }
+  .drawer-wrap.open { opacity:1; pointer-events:auto; }
+  .drawer {
+    width:100%; max-width:440px; height:100%; background:var(--ground);
+    border-left:1px solid var(--hairline-strong); padding:28px 26px;
+    display:flex; flex-direction:column; transform:translateX(28px); transition:transform 0.25s ease;
+  }
+  .drawer-wrap.open .drawer { transform:translateX(0); }
+  .drawer-list { flex:1; overflow-y:auto; margin:18px 0; }
+  .stash-item {
+    display:grid; grid-template-columns:72px 1fr auto; gap:14px; align-items:center;
+    padding:12px 0; border-bottom:1px solid var(--hairline);
+  }
+  .stash-item img { width:72px; height:54px; object-fit:cover; border:1px solid var(--hairline); }
+
+  /* SUBMIT HARDWARE MODAL */
+  .sub-modal { width:100%; max-width:520px; background:var(--ground); border:1px solid var(--hairline-strong); padding:32px; position:relative; }
+  .sub-field { margin-bottom:13px; }
+  .sub-field label { display:block; font-family:'IBM Plex Mono',monospace; font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+  .sub-field input, .sub-field select, .sub-field textarea {
+    width:100%; padding:11px 12px; background:var(--surface); border:1px solid var(--hairline-strong);
+    color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:0.78rem; outline:none;
+  }
+  .sub-field input:focus, .sub-field textarea:focus { border-color:var(--copper); }
+
+  /* FOOTER */
+  footer {
+    border-top:1px solid var(--hairline); padding:44px 0 56px; margin-top:24px;
+    font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--dim);
+  }
+  .foot-inner {
+    max-width:1440px; margin:0 auto; padding:0 32px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+  }
+  @media (max-width:900px) { .foot-inner { padding:0 18px; } }
+  .foot-links { display:flex; gap:20px; flex-wrap:wrap; }
+  .foot-links a, .foot-links button { color:var(--muted); text-decoration:none; background:none; border:none; font:inherit; cursor:pointer; padding:0; }
+  .foot-links a:hover, .foot-links button:hover { color:var(--copper); }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-top">
+    <div class="mast-meta">
+      <span><i class="pulse-led"></i> ISSUE 01 · DEC 2026</span>
+      <span>OBJECTS FOR THE FLOOR</span>
+    </div>
+    <a href="./" class="wordmark">RODEO</a>
+    <div class="mast-actions">
+      <button type="button" class="m-btn" id="openSubmitBtn">Submit Gear</button>
+      <button type="button" class="m-btn stash-btn" id="openStashBtn">Stash <span class="stash-count" id="stashBadge">0</span></button>
+    </div>
+  </div>
+  <nav class="cat-bar">
+    <div class="cat-inner">
+      <div class="cat-list" id="catList">
+        <button type="button" class="cat-tab active" data-cat="ALL">All Objects</button>
+        <button type="button" class="cat-tab" data-cat="THERMAL">Liquid &amp; Thermal</button>
+        <button type="button" class="cat-tab" data-cat="POWER">Power &amp; Busbar</button>
+        <button type="button" class="cat-tab" data-cat="OPTICS">Optics &amp; Fabric</button>
+        <button type="button" class="cat-tab" data-cat="COMPUTE">Compute &amp; NVMe</button>
+        <button type="button" class="cat-tab" data-cat="FIELD GEAR">Field Gear</button>
+      </div>
+      <div class="search-wrap">
+        <input id="searchIn" class="search-in" type="text" placeholder="Filter by spec, kW, tool..."/>
+        <span class="kbd">/</span>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO FEATURE MONOGRAPH -->
+<section class="hero" id="heroSection">
+  <div class="hero-grid">
+    <div class="hero-media" id="heroOpenArea">
+      <span class="hero-stamp"><b>№ 001</b> · ISSUE 01 COVER OBJECT</span>
+      <img src="assets/hero-liquid-manifold.jpg" alt="Direct-to-Chip Blind-Mate UQD 1U Liquid Compute Tray"/>
+    </div>
+    <div class="hero-copy">
+      <div>
+        <div class="obj-index">THERMAL · DIRECT-TO-CHIP · 120 kW RACK CLASS</div>
+        <h1 class="hero-title">Blind-Mate UQD 1U Liquid Compute Tray</h1>
+        <p class="hero-deck">Air cooling hit a thermodynamic wall at 40 kW per cabinet. This 1U direct-to-chip architecture pairs CNC-milled oxygen-free copper micro-channel cold plates with dripless blind-mate nickel UQD manifolds — letting cluster technicians hot-swap 1,400W silicon trays without touching a single wrench or spilling a drop of PG25.</p>
+        <div class="spec-strip">
+          <div class="spec-cell"><div class="spec-k">Thermal Rating</div><div class="spec-v">1,400W / Socket</div></div>
+          <div class="spec-cell"><div class="spec-k">Coupling Std</div><div class="spec-v">OCP UQD04 Blind-Mate</div></div>
+          <div class="spec-cell"><div class="spec-k">Manifold Alloy</div><div class="spec-v">316L &amp; Billet Nickel</div></div>
+          <div class="spec-cell"><div class="spec-k">Target Density</div><div class="spec-v">100–130 kW / Rack</div></div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn-solid" id="heroInspectBtn">Inspect Full Spec Sheet</button>
+        <button type="button" class="btn-wire" id="heroStashBtn" data-id="uqd-liquid-tray">+ Stash</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE SPREAD (2-COLUMN WIDE) -->
+<main class="container">
+  <div class="section-bar" id="featureBar">
+    <div class="sec-label"><span>01</span>HIGH-DENSITY INFRASTRUCTURE</div>
+    <div class="sec-sub">POWER DISTRIBUTION &amp; DIELECTRIC THERMAL</div>
+  </div>
+  <section class="grid-2" id="featureGrid"></section>
+</main>
+
+<!-- RODEO CREW EDITORIAL DISPATCH -->
+<section class="dispatch-band">
+  <div class="dispatch-inner">
+    <div>
+      <div class="obj-index" style="margin-bottom:8px;">THE RODEO DISPATCH · INFRASTRUCTURE CREW</div>
+      <h2 class="disp-h">Hardware intelligence for the people who keep the racks below 32°C.</h2>
+      <p class="disp-p">Two dispatches per month: rare direct-to-chip assemblies, field-tested ops tools, optical transceivers, and architectural rack builds. Zero cloud-vendor press releases. Zero sponsored filler.</p>
+    </div>
+    <div>
+      <form class="crew-form" id="crewForm">
+        <input type="email" id="crewEmail" class="f-in" placeholder="engineer@facility.net" required/>
+        <select id="crewRole" class="f-sel" aria-label="Role">
+          <option value="DC Architect">DC Architect</option>
+          <option value="Cluster / GPU Ops">Cluster / GPU Ops</option>
+          <option value="Thermal / Mech">Thermal / Mech</option>
+          <option value="NetOps / Optics">NetOps / Optics</option>
+          <option value="Colocation / SRE">Colocation / SRE</option>
+          <option value="Homelab / Edge">Homelab / Edge</option>
+        </select>
+        <button type="submit" class="btn-solid">Join Crew</button>
+      </form>
+      <div class="crew-note">
+        <span id="crewStatus">No spam · Unsubscribe in one click</span>
+        <span id="crewLiveCount">ISSUE 01 · OPEN ENROLLMENT</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3-COLUMN CATALOG INDEX -->
+<main class="container">
+  <div class="section-bar">
+    <div class="sec-label"><span>02</span>THE FLOOR INDEX</div>
+    <div class="sec-sub" id="catalogCount">6 CURATED OBJECTS · OPTICS, NVMe &amp; FIELD GEAR</div>
+  </div>
+  <section class="grid-3" id="catalogGrid"></section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div><strong style="color:var(--ink);letter-spacing:0.18em;">RODEO</strong> &nbsp;·&nbsp; CURATED DATA CENTER HARDWARE &amp; OPS OBJECTS &nbsp;·&nbsp; ISSUE 01</div>
+    <div class="foot-links">
+      <button type="button" id="footSubmitBtn">Submit Hardware</button>
+      <button type="button" id="footStashBtn">Export Rack BOM</button>
+      <a href="https://github.com/buckrosen/rodeo" target="_blank">GitHub Index ↗</a>
+    </div>
+  </div>
+</footer>
+
+<!-- OBJECT SPEC SHEET LIGHTBOX -->
+<div class="backdrop" id="specModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button type="button" class="modal-close" id="closeSpecBtn">✕</button>
+    <div class="modal-img"><img id="mImg" src="" alt=""/></div>
+    <div class="modal-body">
+      <div>
+        <div class="obj-index" id="mMeta"></div>
+        <h2 class="hero-title" id="mTitle" style="font-size:2.2rem;margin-bottom:12px;"></h2>
+        <p class="hero-deck" id="mDesc" style="font-size:0.91rem;margin-bottom:18px;"></p>
+        <table class="spec-table" id="mSpecs"></table>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;">
+        <a id="mVendorLink" class="btn-solid" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:block;">Vendor / Reference Spec ↗</a>
+        <button type="button" class="btn-wire" id="mStashBtn">+ Stash</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE-OVER STASH DRAWER -->
+<div class="drawer-wrap" id="stashDrawer" aria-hidden="true">
+  <div class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--hairline);padding-bottom:14px;">
+      <div>
+        <div class="obj-index" style="margin:0 0 3px;">YOUR PERSONAL RACK BOM</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:1.75rem;line-height:1;">The Stash</div>
+      </div>
+      <button type="button" class="modal-close" id="closeStashBtn" style="position:static;">✕</button>
+    </div>
+    <div class="drawer-list" id="stashList"></div>
+    <div style="border-top:1px solid var(--hairline);padding-top:16px;display:grid;gap:8px;">
+      <button type="button" class="btn-solid" id="copyBomBtn">Copy Stash as Markdown BOM</button>
+      <button type="button" class="btn-wire" id="clearStashBtn" style="padding:10px;">Clear Stash</button>
+      <div id="bomMsg" style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:var(--copper);text-align:center;min-height:16px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUBMIT HARDWARE MODAL -->
+<div class="backdrop" id="submitModal" aria-hidden="true">
+  <div class="sub-modal" role="dialog" aria-modal="true">
+    <button type="button" class="modal-close" id="closeSubmitBtn">✕</button>
+    <div class="obj-index" style="margin-bottom:6px;">NOMINATE AN OBJECT</div>
+    <h2 style="font-family:'Instrument Serif',serif;font-weight:400;font-size:2rem;margin:0 0 8px;">Submit Hardware to RODEO</h2>
+    <p style="font-size:0.86rem;color:var(--muted);margin:0 0 18px;">Built an obsessively engineered rack tool, thermal block, optical module, or floor kit? Put it in front of the RODEO crew.</p>
+    <form id="submitForm">
+      <div class="sub-field"><label>Product Name</label><input id="subName" type="text" placeholder="e.g. OCP ORV3 48V Blind-Mate Power Shelf" required/></div>
+      <div class="sub-field"><label>Maker / Vendor</label><input id="subMaker" type="text" placeholder="e.g. CoolIT, Arista, Wera, Independent"/></div>
+      <div class="sub-field"><label>Category</label>
+        <select id="subCat">
+          <option value="THERMAL">Liquid &amp; Thermal</option>
+          <option value="POWER">Power &amp; Busbar</option>
+          <option value="OPTICS">Optics &amp; Fabric</option>
+          <option value="COMPUTE">Compute &amp; NVMe</option>
+          <option value="FIELD GEAR">Field Gear</option>
+        </select>
+      </div>
+      <div class="sub-field"><label>Spec Sheet / Product URL</label><input id="subUrl" type="url" placeholder="https://..." required/></div>
+      <div class="sub-field"><label>Why It Belongs on the Floor</label><textarea id="subNotes" rows="3" placeholder="Key engineering spec, thermal/power density, or why ops teams swear by it..."></textarea></div>
+      <button type="submit" class="btn-solid" style="width:100%;">Transmit Submission</button>
+      <div id="subMsg" style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--copper);"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+const OBJECTS = [
+  {
+    id: "uqd-liquid-tray",
+    num: "001",
+    tier: "hero",
+    category: "THERMAL",
+    title: "Blind-Mate UQD 1U Liquid Compute Tray",
+    price: "$14,800 EST",
+    img: "assets/hero-liquid-manifold.jpg",
+    blurb: "Dual CNC-milled oxygen-free copper micro-channel cold plates plumbed via braided PTFE directly into a billet-nickel OCP UQD04 blind-mate manifold for 120 kW cabinets.",
+    longDesc: "Air cooling hits a hard thermodynamic ceiling around 40 kW per rack. Built to OCP Open Rack v3 liquid guidelines, this 1U direct-to-chip tray decouples 1,400W TDP accelerators from hot-aisle fans entirely — engaging dripless blind-mate quick disconnects as the blade slides home.",
+    miniSpecs: [["TDP","1,400W/Skt"], ["Coupling","OCP UQD04"], ["Rack","120 kW"]],
+    specs: [
+      ["Thermal Capacity", "1,400W per cold plate (PG25 @ 40°C supply)"],
+      ["Quick Disconnect", "Blind-Mate OCP UQD04 Dripless"],
+      ["Wetted Alloys", "C10100 Copper / 316L Stainless / Nickel"],
+      ["Tubing", "EPDM-lined Braided PTFE (10 bar rated)"],
+      ["Reference Class", "CoolIT Systems / Boyd / OCP ORV3"],
+      ["Estimated Street", "$14,800 per populated 1U tray"]
+    ],
+    vendorUrl: "https://www.opencompute.org/projects/cooling-environments"
+  },
+  {
+    id: "orv3-copper-pdu",
+    num: "002",
+    tier: "feature",
+    category: "POWER",
+    title: "ORV3 48V DC Copper Busbar & 70kW Rack PDU",
+    price: "$3,650 EST",
+    img: "assets/orv3-copper-pdu.jpg",
+    blurb: "Machined raw solid copper 48V DC busbars housed in matte powder-coated steel with magnetic-hydraulic branch toggles and a recessed monochrome OLED current bar.",
+    longDesc: "Legacy 12V distribution loses absurd wattage to I²R copper heat once cabinets cross 50 kW. Stepping up to 48V DC via heavy exposed C110 copper busbars slashes conductor losses by 16x while eliminating rat's nests of C19 whips behind every sled.",
+    miniSpecs: [["Bus","48V DC"], ["Capacity","70 kW"], ["Material","C110 Copper"]],
+    specs: [
+      ["Architecture", "OCP Open Rack v3 (48V Nominal DC)"],
+      ["Continuous Load", "Up to 70 kW / 1,450A busbar class"],
+      ["Breakers", "6x Hydraulic-Magnetic Industrial Toggles"],
+      ["Telemetry", "Monochrome OLED + SNMPv3 / Redfish"],
+      ["Reference Class", "Delta / Vertiv / Raritan / OCP ORV3"],
+      ["Estimated Street", "$3,650"]
+    ],
+    vendorUrl: "https://www.opencompute.org/projects/rack-and-power"
+  },
+  {
+    id: "immersion-sled",
+    num: "003",
+    tier: "feature",
+    category: "THERMAL",
+    title: "Single-Phase Dielectric Immersion Compute Sled",
+    price: "$22,400 / TANK",
+    img: "assets/immersion-sled.jpg",
+    blurb: "Submerged vertical compute architecture suspended in glass-clear fluorinated dielectric fluid with a machined stainless hoist bail — silent operation at PUE 1.03.",
+    longDesc: "Zero fans. Zero dust. Zero acoustic roar. By stripping fans off high-density GPU blades and lowering them vertically into low-viscosity synthetic hydrocarbon or fluorocarbon dielectric baths, facilities reclaim up to 15% of server power draw while harvesting 55°C waste heat cleanly.",
+    miniSpecs: [["PUE","1.03"], ["Noise","< 42 dBA"], ["Fluid","Single-Phase"]],
+    specs: [
+      ["Cooling Regime", "Single-Phase Natural/Forced Dielectric"],
+      ["Achievable PUE", "1.03 – 1.05 facility-wide"],
+      ["Chassis", "Anodized Vertical Sled + 316L Hoist Bail"],
+      ["Heat Capture", "Up to 96% direct liquid heat rejection"],
+      ["Reference Class", "Submer / GRC / LiquidStack"],
+      ["Estimated Street", "$22,400 per 24-sled cell"]
+    ],
+    vendorUrl: "https://submer.com/"
+  },
+  {
+    id: "osfp-800g-optics",
+    num: "004",
+    tier: "catalog",
+    category: "OPTICS",
+    title: "800G OSFP-RHS Finned Transceiver & Armored MPO",
+    price: "$1,180",
+    img: "assets/osfp-800g-optics.jpg",
+    blurb: "CNC-finned riding heatsink 800GBASE-DR8 optical transceiver paired with crush-resistant armored single-mode MPO-12 patch leads for non-blocking AI spine fabrics.",
+    longDesc: "At 15 watts per optical port, thermal dissipation on the faceplate dictates link stability. The integrated riding-heatsink OSFP housing sheds heat straight into chassis airflow while delivering 8×100G PAM4 lanes across 500 meters of single-mode glass.",
+    miniSpecs: [["Speed","800 Gbps"], ["Form","OSFP-RHS"], ["Reach","500m SMF"]],
+    specs: [
+      ["Data Rate", "800GBASE-DR8 (8 × 100G PAM4)"],
+      ["Form Factor", "OSFP Finned-Top / Riding Heatsink"],
+      ["Optical Interface", "Dual MPO-12 APC Single-Mode"],
+      ["Power Envelope", "14.5W max (CMIS 5.2 telemetry)"],
+      ["Reference Class", "Coherent / Arista / FS 800G OSFP"],
+      ["Estimated Street", "$1,180 per module"]
+    ],
+    vendorUrl: "https://www.osfpmsa.org/"
+  },
+  {
+    id: "edsff-e1s-nvme",
+    num: "005",
+    tier: "catalog",
+    category: "COMPUTE",
+    title: "122TB EDSFF E1.S Gen5 NVMe Ruler Array",
+    price: "$9,400 / DRIVE",
+    img: "assets/edsff-e1s-nvme.jpg",
+    blurb: "Extruded aluminum finned 15mm E1.S ruler SSDs with copper thermal rails — packing 3.9 petabytes of checkpoint-ready PCIe Gen5 flash into a single 1U chassis.",
+    longDesc: "2.5-inch U.2 drives were a holdover from spinning platters. EDSFF E1.S rulers rethink flash geometry from scratch: symmetric front-to-back fin channels, hot-plug PCIe Gen5 x4 lanes, and enough sustained throughput to keep GPU training checkpoints from stalling.",
+    miniSpecs: [["Capacity","122.88 TB"], ["Bus","PCIe Gen5"], ["Format","E1.S 15mm"]],
+    specs: [
+      ["Form Factor", "EDSFF E1.S (15mm asymmetric finned)"],
+      ["Interface", "PCIe 5.0 x4 NVMe 2.0"],
+      ["Sequential Read", "Up to 14.5 GB/s per ruler"],
+      ["1U Chassis Density", "32 drives (~3.9 PB raw in 1U)"],
+      ["Reference Class", "Solidigm D5-P5336 / Kioxia / Micron"],
+      ["Estimated Street", "$9,400 per ruler"]
+    ],
+    vendorUrl: "https://www.solidigm.com/products/data-center.html"
+  },
+  {
+    id: "billet-rack-tools",
+    num: "006",
+    tier: "catalog",
+    category: "FIELD GEAR",
+    title: "Billet Titanium Cage-Nut & ESD Torque Field Kit",
+    price: "$185",
+    img: "assets/billet-rack-tools.jpg",
+    blurb: "End shredded knuckles forever. Bead-blasted Grade 5 titanium cage-nut setter paired with a diamond-knurled ESD-safe torque driver, copper index collar, and black-oxide M6 bolts.",
+    longDesc: "Every infrastructure engineer has donated blood to a stamped square-hole cage nut at 2:00 AM during a maintenance window. Milled from solid billet titanium with a calibrated ESD-dissipative bit driver, this pocket roll turns 42U rail installs into quiet precision.",
+    miniSpecs: [["Alloy","Ti-6Al-4V"], ["ESD","10⁶–10⁹ Ω"], ["Hardware","M6 Black-Ox"]],
+    specs: [
+      ["Cage-Nut Tool", "CNC Grade-5 Titanium (bead-blasted)"],
+      ["Driver Body", "Knurled 7075 Anodized Aluminum + Copper"],
+      ["Torque Range", "0.6 – 3.0 Nm calibrated click-stop"],
+      ["Included Bits", "10× S2 Steel (Torx T10–T30, PH1–PH2, Hex)"],
+      ["Reference Class", "PatchBox / Wera Kraftform / Rackstuds"],
+      ["Estimated Street", "$185 complete kit"]
+    ],
+    vendorUrl: "https://patchbox.com/dev-mount-cage-nut/"
+  },
+  {
+    id: "dc-anc-headset",
+    num: "007",
+    tier: "catalog",
+    category: "FIELD GEAR",
+    title: "34dB Forged-Carbon Hot-Aisle Acoustic Headset",
+    price: "$420",
+    img: "assets/dc-anc-headset.jpg",
+    blurb: "Engineered for 92 dBA cold aisles. Forged-carbon isolation cups, stainless spring yoke, braided Kevlar comms lead, and a knurled solid copper external attenuation dial.",
+    longDesc: "Consumer noise-cancelling headphones choke on the high-frequency shriek of 1U counter-rotating 24,000 RPM server fans. Passive 34 dB dual-chamber sealing combined with targeted fan-harmonic ANC lets you stay on a bridge call while standing two feet from a screaming spine switch.",
+    miniSpecs: [["Isolation","34 dB NRR"], ["Shell","Forged Carbon"], ["Cable","Kevlar 3.5/USB"]],
+    specs: [
+      ["Attenuation", "34 dB Passive + 1U Fan-Band ANC"],
+      ["Ear Cups", "Matte Forged Carbon Composite"],
+      ["Hardware", "Bead-Blasted 304 Stainless + Copper Dial"],
+      ["Mic Boom", "Detachable Dual-Element Noise-Gate"],
+      ["Reference Class", "3M Peltor ProTac / David Clark / Custom"],
+      ["Estimated Street", "$420"]
+    ],
+    vendorUrl: "https://www.3m.com/3M/en_US/p/c/ppe/hearing-protection/headsets/"
+  },
+  {
+    id: "thermal-ir-camera",
+    num: "008",
+    tier: "catalog",
+    category: "THERMAL",
+    title: "Radiometric Billet Hot-Aisle IR Inspection Camera",
+    price: "$1,490",
+    img: "assets/thermal-ir-camera.jpg",
+    blurb: "640×480 uncooled vanadium-oxide radiometric sensor behind a coated germanium lens in milled anodized aluminum — spotting loose busbar lugs and bypass airflow leaks in seconds.",
+    longDesc: "Before a high-resistance PDU termination melts a whip or a missing blanking panel short-circuits cold-aisle containment, it glows bright amber in long-wave infrared. Built to survive a 2-meter drop onto raised-floor tiles with instant USB-C radiometric JPEG export.",
+    miniSpecs: [["Sensor","640×480 LWIR"], ["NETD","< 35 mK"], ["Optics","Germanium"]],
+    specs: [
+      ["IR Resolution", "640 × 480 Radiometric VOx Microbolometer"],
+      ["Thermal Sensitivity", "< 35 mK NETD (0.035°C delta)"],
+      ["Temp Range", "-20°C to 550°C (busbar & cold-plate)"],
+      ["Housing", "IP54 CNC-Milled Matte Aluminum"],
+      ["Reference Class", "FLIR E-Series / Fluke TiS / Hikmicro"],
+      ["Estimated Street", "$1,490"]
+    ],
+    vendorUrl: "https://www.flir.com/browse/industrial/handheld-thermal-cameras/"
+  },
+  {
+    id: "crash-cart-kvm",
+    num: "009",
+    tier: "catalog",
+    category: "FIELD GEAR",
+    title: "Billet Monoblock USB-C & RS-232 Crash-Cart KVM",
+    price: "$245",
+    img: "assets/crash-cart-kvm.jpg",
+    blurb: "Leave the wheeled crash cart in the loading bay. Pocket-sized CNC gunmetal KVM turning any laptop into a zero-driver BIOS console with HDMI, USB-C HID, and native DB-9 serial.",
+    longDesc: "When BMC/iDRAC hangs after a botched firmware flash, you need bare-metal video, keyboard emulation, and RS-232 console access immediately. Machined from a single finned aluminum block with captive paracord leads, it weighs 190 grams and mounts cleanly in a jacket pocket.",
+    miniSpecs: [["Ports","HDMI + DB-9"], ["HID","Zero-Driver"], ["Weight","190 g"]],
+    specs: [
+      ["Video Capture", "1080p60 Low-Latency HDMI / VGA Adapter"],
+      ["Console", "Native FTDI RS-232 DB-9 + USB-C HID"],
+      ["Enclosure", "CNC-Milled 6061 Gunmetal Monoblock"],
+      ["Virtual Media", "ISO mount over USB-C Mass Storage"],
+      ["Reference Class", "StarTech NOTECONS02 / JetKVM / PiKVM"],
+      ["Estimated Street", "$245"]
+    ],
+    vendorUrl: "https://jetkvm.com/"
+  }
+];
+
+let API_BASE = "";
+let SESSION_ID = "";
+let ACTIVE_CAT = "ALL";
+let SEARCH_Q = "";
+let STASH = [];
+try { STASH = JSON.parse(localStorage.getItem("rodeo_stash_v1") || "[]"); } catch (e) { STASH = []; }
+let LIVE_STASH_COUNTS = {};
+
+async function resolveApi() {
+  try {
+    const cfg = await (await fetch("https://buckrosen.github.io/antislop-kit/api-origin.json?_=" + Date.now())).json();
+    if (cfg.api_base) API_BASE = cfg.api_base.replace(/\/$/, "");
+  } catch (e) {}
+}
+
+function logEvent(event, tag = "") {
+  if (!API_BASE) return;
+  fetch(API_BASE + "/api/rodeo/event", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: SESSION_ID, event, tag }),
+    keepalive: true
+  }).then(r => r.json()).then(d => { if (d.session_id) SESSION_ID = d.session_id; }).catch(() => {});
+}
+
+function saveStash() {
+  try { localStorage.setItem("rodeo_stash_v1", JSON.stringify(STASH)); } catch (e) {}
+  document.getElementById("stashBadge").textContent = STASH.length;
+  updateStashButtons();
+}
+
+function toggleStash(id, e) {
+  if (e) e.stopPropagation();
+  const idx = STASH.indexOf(id);
+  if (idx >= 0) {
+    STASH.splice(idx, 1);
+    logEvent("stash_removed", id);
+  } else {
+    STASH.push(id);
+    logEvent("stash_added", id);
+  }
+  saveStash();
+  if (document.getElementById("stashDrawer").classList.contains("open")) renderStashDrawer();
+}
+
+function updateStashButtons() {
+  document.querySelectorAll("[data-id]").forEach(btn => {
+    const on = STASH.includes(btn.dataset.id);
+    btn.classList.toggle("stashed", on);
+    btn.textContent = on ? "✓ Stashed" : "+ Stash";
+  });
+}
+
+function cardHTML(o) {
+  const on = STASH.includes(o.id);
+  const minis = o.miniSpecs.map(([k, v]) => `<span>${k}: <b>${v}</b></span>`).join("");
+  return `<article class="obj-card">
+    <div class="obj-frame" onclick="openSpec('${o.id}')">
+      <span class="frame-num">№ ${o.num}</span>
+      <img src="${o.img}" alt="${o.title}" loading="lazy"/>
+      <button type="button" class="frame-stash ${on ? "stashed" : ""}" data-id="${o.id}" onclick="toggleStash('${o.id}', event)">${on ? "✓ Stashed" : "+ Stash"}</button>
+    </div>
+    <div class="obj-meta-row">
+      <span>${o.category}</span>
+      <span class="obj-price">${o.price}</span>
+    </div>
+    <h3 class="obj-title" onclick="openSpec('${o.id}')">${o.title}</h3>
+    <p class="obj-blurb">${o.blurb}</p>
+    <div class="obj-specs-mini">${minis}</div>
+  </article>`;
+}
+
+function renderCatalog() {
+  const q = SEARCH_Q.trim().toLowerCase();
+  const matches = OBJECTS.filter(o => {
+    const catOk = ACTIVE_CAT === "ALL" || o.category === ACTIVE_CAT;
+    if (!catOk) return false;
+    if (!q) return true;
+    const hay = `${o.title} ${o.category} ${o.blurb} ${o.longDesc} ${o.specs.map(s=>s.join(" ")).join(" ")}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  const showFullEditorial = ACTIVE_CAT === "ALL" && !q;
+  document.getElementById("heroSection").classList.toggle("hidden", !showFullEditorial);
+  document.getElementById("featureBar").classList.toggle("hidden", !showFullEditorial);
+  document.getElementById("featureGrid").classList.toggle("hidden", !showFullEditorial);
+
+  if (showFullEditorial) {
+    const feats = matches.filter(o => o.tier === "feature");
+    const cats = matches.filter(o => o.tier === "catalog");
+    document.getElementById("featureGrid").innerHTML = feats.map(cardHTML).join("");
+    document.getElementById("catalogGrid").innerHTML = cats.map(cardHTML).join("");
+    document.getElementById("catalogCount").textContent = `${cats.length} CURATED OBJECTS · OPTICS, NVMe & FIELD GEAR`;
+  } else {
+    document.getElementById("catalogGrid").innerHTML = matches.length
+      ? matches.map(cardHTML).join("")
+      : `<div style="grid-column:1/-1;padding:48px 0;font-family:'IBM Plex Mono',monospace;color:var(--muted);">No hardware objects match "${SEARCH_Q}" in ${ACTIVE_CAT}.</div>`;
+    document.getElementById("catalogCount").textContent = `${matches.length} MATCHING OBJECT${matches.length === 1 ? "" : "S"} · ${ACTIVE_CAT}`;
+  }
+  updateStashButtons();
+}
+
+let CURRENT_MODAL_ID = "";
+function openSpec(id) {
+  const o = OBJECTS.find(x => x.id === id);
+  if (!o) return;
+  CURRENT_MODAL_ID = id;
+  document.getElementById("mImg").src = o.img;
+  document.getElementById("mImg").alt = o.title;
+  document.getElementById("mMeta").textContent = `№ ${o.num} · ${o.category} · ${o.price}`;
+  document.getElementById("mTitle").textContent = o.title;
+  document.getElementById("mDesc").textContent = o.longDesc;
+  document.getElementById("mSpecs").innerHTML = o.specs.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+  const vl = document.getElementById("mVendorLink");
+  vl.href = o.vendorUrl;
+  vl.onclick = () => logEvent("vendor_clicked", id);
+  const sb = document.getElementById("mStashBtn");
+  sb.dataset.id = id;
+  sb.onclick = () => toggleStash(id);
+  updateStashButtons();
+  document.getElementById("specModal").classList.add("open");
+  logEvent("object_opened", id);
+}
+
+function renderStashDrawer() {
+  const list = document.getElementById("stashList");
+  const items = STASH.map(id => OBJECTS.find(o => o.id === id)).filter(Boolean);
+  if (!items.length) {
+    list.innerHTML = `<div style="padding:36px 0;color:var(--dim);font-family:'IBM Plex Mono',monospace;font-size:0.76rem;line-height:1.7;">Your Stash is empty.<br/>Click <strong style="color:var(--ink);">+ Stash</strong> on any hardware piece to assemble an exportable rack &amp; ops BOM.</div>`;
+    return;
+  }
+  list.innerHTML = items.map(o => `<div class="stash-item">
+    <img src="${o.img}" alt="${o.title}"/>
+    <div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;color:var(--copper);">№ ${o.num} · ${o.category}</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:1.18rem;line-height:1.1;cursor:pointer;" onclick="closeAllModals();openSpec('${o.id}')">${o.title}</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:var(--muted);margin-top:2px;">${o.price}</div>
+    </div>
+    <button type="button" class="m-btn" onclick="toggleStash('${o.id}')" style="color:var(--dim);">✕</button>
+  </div>`).join("");
+}
+
+function closeAllModals() {
+  document.getElementById("specModal").classList.remove("open");
+  document.getElementById("submitModal").classList.remove("open");
+  document.getElementById("stashDrawer").classList.remove("open");
+}
+
+// Bindings
+document.getElementById("heroOpenArea").addEventListener("click", () => openSpec("uqd-liquid-tray"));
+document.getElementById("heroInspectBtn").addEventListener("click", () => openSpec("uqd-liquid-tray"));
+document.getElementById("heroStashBtn").addEventListener("click", (e) => toggleStash("uqd-liquid-tray", e));
+
+document.querySelectorAll(".cat-tab").forEach(tab => tab.addEventListener("click", () => {
+  document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
+  tab.classList.add("active");
+  ACTIVE_CAT = tab.dataset.cat;
+  renderCatalog();
+  logEvent("category_filtered", ACTIVE_CAT);
+}));
+
+document.getElementById("searchIn").addEventListener("input", (e) => {
+  SEARCH_Q = e.target.value;
+  renderCatalog();
+});
+
+document.getElementById("openStashBtn").addEventListener("click", () => { renderStashDrawer(); document.getElementById("stashDrawer").classList.add("open"); });
+document.getElementById("footStashBtn").addEventListener("click", () => { renderStashDrawer(); document.getElementById("stashDrawer").classList.add("open"); });
+document.getElementById("closeStashBtn").addEventListener("click", closeAllModals);
+document.getElementById("stashDrawer").addEventListener("click", (e) => { if (e.target.id === "stashDrawer") closeAllModals(); });
+
+document.getElementById("closeSpecBtn").addEventListener("click", closeAllModals);
+document.getElementById("specModal").addEventListener("click", (e) => { if (e.target.id === "specModal") closeAllModals(); });
+
+document.getElementById("openSubmitBtn").addEventListener("click", () => document.getElementById("submitModal").classList.add("open"));
+document.getElementById("footSubmitBtn").addEventListener("click", () => document.getElementById("submitModal").classList.add("open"));
+document.getElementById("closeSubmitBtn").addEventListener("click", closeAllModals);
+document.getElementById("submitModal").addEventListener("click", (e) => { if (e.target.id === "submitModal") closeAllModals(); });
+
+document.getElementById("copyBomBtn").addEventListener("click", () => {
+  const items = STASH.map(id => OBJECTS.find(o => o.id === id)).filter(Boolean);
+  if (!items.length) return;
+  const md = "# RODEO Data Center Hardware Stash\n\n" +
+    items.map(o => `- **№ ${o.num} — ${o.title}** (${o.category}, ${o.price}) — ${o.vendorUrl}`).join("\n") +
+    "\n\nCurated via RODEO: https://buckrosen.github.io/rodeo/";
+  navigator.clipboard?.writeText(md).catch(() => {});
+  document.getElementById("bomMsg").textContent = "Copied Markdown BOM to clipboard.";
+  logEvent("stash_exported", `count_${items.length}`);
+});
+
+document.getElementById("clearStashBtn").addEventListener("click", () => {
+  STASH = []; saveStash(); renderStashDrawer();
+  document.getElementById("bomMsg").textContent = "Stash cleared.";
+});
+
+document.getElementById("crewForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const st = document.getElementById("crewStatus");
+  const email = document.getElementById("crewEmail").value.trim();
+  const role = document.getElementById("crewRole").value;
+  if (!API_BASE) await resolveApi();
+  st.style.color = "var(--copper)";
+  st.textContent = "Enrolling in the RODEO Crew...";
+  try {
+    const d = await (await fetch(API_BASE + "/api/rodeo/crew", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, role })
+    })).json();
+    if (d.ok) {
+      st.textContent = "Enrolled. Issue 02 lands in your inbox first.";
+      document.getElementById("crewLiveCount").textContent = `${d.crew_count} CREW ENROLLED`;
+      document.getElementById("crewEmail").value = "";
+    } else {
+      st.textContent = d.error || "Check email address.";
+    }
+  } catch (err) {
+    st.textContent = "Connection hiccup — retry in a second.";
+  }
+});
+
+document.getElementById("submitForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById("subMsg");
+  if (!API_BASE) await resolveApi();
+  msg.textContent = "Transmitting hardware nomination...";
+  try {
+    const d = await (await fetch(API_BASE + "/api/rodeo/submit", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product_name: document.getElementById("subName").value.trim(),
+        maker: document.getElementById("subMaker").value.trim(),
+        category: document.getElementById("subCat").value,
+        url: document.getElementById("subUrl").value.trim(),
+        notes: document.getElementById("subNotes").value.trim()
+      })
+    })).json();
+    if (d.ok) {
+      msg.textContent = "Logged for Issue 02 editorial review. Thank you.";
+      document.getElementById("submitForm").reset();
+    } else {
+      msg.textContent = d.error || "Please check required fields.";
+    }
+  } catch (err) {
+    msg.textContent = "Connection hiccup — retry in a second.";
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeAllModals();
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault();
+    document.getElementById("searchIn").focus();
+  }
+});
+
+// Boot
+saveStash();
+renderCatalog();
+resolveApi().then(() => {
+  logEvent("page_load", "issue_01");
+  if (API_BASE) {
+    fetch(API_BASE + "/api/rodeo/stats").then(r => r.json()).then(s => {
+      if (s.ok && s.crew_count > 0) {
+        document.getElementById("crewLiveCount").textContent = `${s.crew_count} CREW ENROLLED`;
+      }
+    }).catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
